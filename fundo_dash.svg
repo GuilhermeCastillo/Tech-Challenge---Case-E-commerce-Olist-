@@ -1,0 +1,6 @@
+<!-- Divisor sutil no cabeçalho -->
+<line x1="1400" y1="45" x2="1400" y2="95" stroke="#E0E5F2" stroke-width="1" />
+
+<!-- Filtro Label Indicador -->
+<text x="1430" y="75" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="600" fill="#707EAE">FILTRO ATIVO:</text>
+<text x="1535" y="75" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="400" fill="#A3AED0">Período (Ano/Mês)</text>
