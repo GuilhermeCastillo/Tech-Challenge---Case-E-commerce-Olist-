@@ -1,0 +1,55 @@
+{
+  "name": "FIAP Dark Tech - Olist",
+  "dataColors": [
+    "#ED145B",
+    "#00F0FF",
+    "#FFFFFF",
+    "#8F8F8F",
+    "#E20054",
+    "#00B0FF",
+    "#505050",
+    "#CCCCCC"
+  ],
+  "background": "#131313",
+  "foreground": "#FFFFFF",
+  "tableAccent": "#ED145B",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#1E1E1E" } },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": false
+          }
+        ],
+        "visualHeader": [
+          {
+            "show": true
+          }
+        ],
+        "visualCorners": [
+          {
+            "show": true,
+            "radius": 8
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#131313" } },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

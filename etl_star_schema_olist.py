@@ -20,6 +20,82 @@ OUT_DIR = "output"  # pasta de saida do modelo tratado
 os.makedirs(OUT_DIR, exist_ok=True)
 
 
+def categorizar_produto_generico(categoria):
+    if pd.isna(categoria):
+        return "nao_informado"
+    if categoria in ["beleza_saude", "perfumaria", "fraldas_higiene"]:
+        return "beleza_cuidado_pessoal"
+    if categoria in [
+        "cama_mesa_banho",
+        "moveis_decoracao",
+        "moveis_sala",
+        "moveis_cozinha_area_de_servico_jantar_e_jardim",
+        "moveis_escritorio",
+        "moveis_quarto",
+        "moveis_colchao_e_estofado",
+        "casa_conforto",
+        "casa_conforto_2",
+        "utilidades_domesticas",
+        "la_cuisine",
+    ]:
+        return "casa_mobiliario"
+    if categoria in [
+        "eletronicos",
+        "informatica_acessorios",
+        "pcs",
+        "pc_gamer",
+        "tablets_impressao_imagem",
+        "audio",
+        "consoles_games",
+        "telefonia",
+        "telefonia_fixa",
+        "eletrodomesticos",
+        "eletrodomesticos_2",
+        "eletroportateis",
+        "climatizacao",
+        "portateis_casa_forno_e_cafe",
+        "portateis_cozinha_e_preparadores_de_alimentos",
+    ]:
+        return "tecnologia"
+    if categoria in ["brinquedos", "bebes", "fraldas_higiene"]:
+        return "infantil"
+    if categoria in [
+        "livros_interesse_geral",
+        "livros_tecnicos",
+        "livros_importados",
+        "cds_dvds_musicais",
+        "dvds_blu_ray",
+        "musica",
+        "artes_e_artesanato",
+        "artes",
+    ]:
+        return "midia_cultura"
+    if categoria.startswith("construcao_ferramentas") or categoria in [
+        "ferramentas_jardim",
+        "sinalizacao_e_seguranca",
+    ]:
+        return "construcao_ferramentas"
+    if categoria.startswith("fashion_") or categoria in [
+        "malas_acessorios",
+        "relogios_presentes",
+    ]:
+        return "moda_acessorios"
+    if categoria in ["pet_shop", "flores"]:
+        return "casa_pet_jardinagem"
+    if categoria in ["alimentos", "alimentos_bebidas", "bebidas"]:
+        return "alimentos_bebidas"
+    if categoria in ["automotivo"]:
+        return "automotivo"
+    if categoria in [
+        "agro_industria_e_comercio",
+        "industria_comercio_e_negocios",
+        "market_place",
+        "seguros_e_servicos",
+    ]:
+        return "negocios_servicos"
+    return "outros"
+
+
 # ---------------------------------------------------------------
 # 1. EXTRACT
 # ---------------------------------------------------------------
@@ -275,6 +351,9 @@ def run_etl():
     dim_customer = build_dim_customer(raw["customers"])
     dim_seller = build_dim_seller(raw["sellers"])
     dim_product = build_dim_product(raw["products"], raw["cat_trans"])
+    dim_product["macro_categoria"] = dim_product["category_name_pt"].apply(
+        categorizar_produto_generico
+    )
     dim_date = build_dim_date(raw["orders"])
     dim_order_status = build_dim_order_status(raw["orders"])
     dim_payment_type = build_dim_payment_type(raw["payments"])
