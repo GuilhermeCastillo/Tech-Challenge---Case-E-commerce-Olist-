@@ -171,12 +171,22 @@ def build_dim_product(products, cat_trans):
 
 
 def build_dim_date(orders):
-    dates = (
-        pd.to_datetime(orders["order_purchase_timestamp"], errors="coerce")
-        .dropna()
-        .dt.date.unique()
-    )
-    dim = pd.DataFrame({"date": pd.to_datetime(sorted(dates))})
+    date_cols = [
+        "order_purchase_timestamp",
+        "order_approved_at",
+        "order_delivered_carrier_date",
+        "order_delivered_customer_date",
+        "order_estimated_delivery_date",
+    ]
+
+    all_dates = []
+
+    for col in date_cols:
+        if col in orders.columns:
+            dates = pd.to_datetime(orders[col], errors="coerce").dropna().dt.normalize()
+            all_dates.extend(dates.tolist())
+
+    dim = pd.DataFrame({"date": sorted(pd.Series(all_dates).drop_duplicates())})
     dim["date_sk"] = dim["date"].dt.strftime("%Y%m%d").astype(int)
     dim["year"] = dim["date"].dt.year
     dim["quarter"] = dim["date"].dt.quarter
@@ -185,6 +195,7 @@ def build_dim_date(orders):
     dim["year_month"] = dim["date"].dt.strftime("%Y-%m")
     dim["day"] = dim["date"].dt.day
     dim["weekday"] = dim["date"].dt.day_name()
+
     return dim[
         [
             "date_sk",
@@ -201,9 +212,22 @@ def build_dim_date(orders):
 
 
 def build_dim_order_status(orders):
-    dim = pd.DataFrame({"order_status": orders["order_status"].dropna().unique()})
-    dim["order_status_sk"] = np.arange(1, len(dim) + 1)
-    return dim[["order_status_sk", "order_status"]]
+    status = (
+        orders[["order_status"]]
+        .dropna()
+        .drop_duplicates()
+        .sort_values("order_status")
+        .reset_index(drop=True)
+    )
+
+    status["order_status_sk"] = np.arange(1, len(status) + 1)
+
+    return status[
+        [
+            "order_status_sk",
+            "order_status",
+        ]
+    ]
 
 
 def build_dim_payment_type(payments):
@@ -220,34 +244,41 @@ def build_dim_order(orders, customers, dim_customer, dim_order_status, dim_date)
         "order_delivered_customer_date",
         "order_estimated_delivery_date",
     ]
+
     df = orders.copy()
+
     for c in date_cols:
         df[c] = pd.to_datetime(df[c], errors="coerce")
 
     df = df.merge(
         dim_customer[["customer_id", "customer_sk"]], on="customer_id", how="left"
     )
-    df = df.merge(dim_order_status, on="order_status", how="left")
+
+    df = df.merge(
+        dim_order_status[["order_status", "order_status_sk"]],
+        on="order_status",
+        how="left",
+    )
 
     date_map = dim_date.set_index("date")["date_sk"]
 
     def to_sk(series):
-        return pd.to_datetime(series.dt.date).map(date_map)
+        return series.dt.normalize().map(date_map).astype("Int64")
 
     df["purchase_date_sk"] = to_sk(df["order_purchase_timestamp"])
-    df["delivered_customer_date_sk"] = df["order_delivered_customer_date"].apply(
-        lambda x: date_map.get(pd.Timestamp(x.date())) if pd.notna(x) else np.nan
-    )
+    df["delivered_customer_date_sk"] = to_sk(df["order_delivered_customer_date"])
     df["estimated_delivery_date_sk"] = to_sk(df["order_estimated_delivery_date"])
 
     df["delivery_time_days"] = (
         df["order_delivered_customer_date"] - df["order_purchase_timestamp"]
     ).dt.days
+
     df["is_late_delivery"] = (
         df["order_delivered_customer_date"] > df["order_estimated_delivery_date"]
     ).astype("Int64")
 
     df["order_sk"] = np.arange(1, len(df) + 1)
+
     return df[
         [
             "order_sk",
