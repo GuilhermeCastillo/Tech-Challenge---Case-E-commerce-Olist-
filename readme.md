@@ -365,28 +365,6 @@ Para aprofundar a análise, recomenda-se:
 - Comparar receita antes e depois das campanhas.
 - Atualizar o painel com dados mais recentes.
 
-## Estrutura do repositório
-
-```text
-.
-├── README.md
-├── dashboard/
-│   └── dashboard_olist.pbix
-├── relatorio/
-│   ├── relatorio_executivo.docx
-│   └── relatorio_executivo.pdf
-├── imagens/
-│   ├── visao_geral.png
-│   ├── crescimento_receita.png
-│   ├── receita_por_uf.png
-│   ├── uf_categoria.png
-│   └── logistica_satisfacao.png
-└── dados/
-    └── README.md
-```
-
-> A estrutura acima pode ser ajustada de acordo com os arquivos efetivamente publicados no repositório.
-
 ## Tecnologias utilizadas
 
 - Power BI.
@@ -429,12 +407,6 @@ Para reproduzir o projeto:
 **Guilherme Castilho**
 
 Pós-Tech em Data Analytics — FIAP
-
-## Licença e dados
-
-Este projeto foi desenvolvido para fins acadêmicos.
-
-Os dados utilizados pertencem à base pública Brazilian E-Commerce Public Dataset by Olist. Consulte os termos de uso e a fonte original antes de reutilizar os dados em projetos comerciais.
 
 ## Referências
 
